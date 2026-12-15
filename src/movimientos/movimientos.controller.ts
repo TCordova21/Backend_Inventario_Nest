@@ -15,10 +15,15 @@ export class MovimientosController {
   constructor(private readonly service: MovimientosService) { }
 
   @Post()
-  @ApiOperation({ summary: 'Registrar un nuevo movimiento de inventario (Entradas, Ajustes, Traslados, Retornos)' })
-  create(@Body() body: CreateMovimientoDto) {
-    return this.service.create(body);
-  }
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN, Role.VENDEDOR, Role.PRODUCCION)
+@ApiOperation({ summary: 'Registrar un nuevo movimiento de inventario' })
+create(
+  @Body() body: CreateMovimientoDto,
+  @GetUser() user: any,
+) {
+  return this.service.create(body, user);
+}
 
   @Get()
   @ApiOperation({ summary: 'Listar movimientos con filtros' })
@@ -27,8 +32,8 @@ export class MovimientosController {
   @ApiQuery({ name: 'desde', required: false, description: 'Formato YYYY-MM-DD' })
   @ApiQuery({ name: 'hasta', required: false, description: 'Formato YYYY-MM-DD' })
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN, Role.VENDEDOR)
-  
+  @Roles(Role.ADMIN, Role.VENDEDOR,   Role.PRODUCCION)
+
   @ApiOperation({ summary: 'Obtener movimientos filtrados por rol y sucursal' })
   findAll(
     @GetUser() user: any,
@@ -39,10 +44,10 @@ export class MovimientosController {
   ) {
     return this.service.findAll(user, { sucursal_id, tipo, desde, hasta });
   }
-@Get('pendientes')
-getAllPendientes() {
-  return this.service.getAllPendientes()
-}
+  @Get('pendientes')
+  getAllPendientes() {
+    return this.service.getAllPendientes()
+  }
 
   @Get('pendientes/:sucursal_id')
 

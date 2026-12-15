@@ -8,6 +8,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
     const adapter = new PrismaPg({
       connectionString: process.env.DATABASE_URL as string,
     });
+    
 
     // Eliminamos toda la lógica de extended y base
     super({ adapter });
@@ -16,4 +17,4 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
   async onModuleInit() {
     await this.$connect();
   }
-}
+} 

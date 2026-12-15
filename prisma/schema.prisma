@@ -38,18 +38,21 @@ model colores {
 }
 
 model detalle_ventas {
-  id                Int      @id @default(autoincrement())
+  id                Int           @id @default(autoincrement())
   venta_id          Int?
   cantidad          Int
-  precio_unitario   Decimal  @db.Decimal(10, 2)
+  precio_unitario   Decimal       @db.Decimal(10, 2)
   diseno_id         Int?
   nodo_id           Int
-  cantidad_devuelta Int?     @default(0)
-  disenos           disenos? @relation(fields: [diseno_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  nodos             nodos    @relation(fields: [nodo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  ventas            ventas?  @relation(fields: [venta_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  cantidad_devuelta Int?          @default(0)
+  diseno_color_id   Int?
+  disenos           disenos?      @relation(fields: [diseno_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  nodos             nodos         @relation(fields: [nodo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  ventas            ventas?       @relation(fields: [venta_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  diseno_color      diseno_color? @relation(fields: [diseno_color_id], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "fk_detalle_ventas_diseno_color")
 
   @@index([diseno_id], map: "idx_detalle_ventas_diseno")
+  @@index([diseno_color_id], map: "idx_detalle_ventas_diseno_color")
 }
 
 model diseno_cliente {
@@ -64,12 +67,15 @@ model diseno_cliente {
 }
 
 model diseno_color {
-  id          Int      @id @default(autoincrement())
-  diseno_id   Int?
-  color_id    Int?
-  descripcion String?  @db.VarChar(150)
-  colores     colores? @relation(fields: [color_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  disenos     disenos? @relation(fields: [diseno_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id                           Int                            @id @default(autoincrement())
+  diseno_id                    Int?
+  color_id                     Int?
+  descripcion                  String?                        @db.VarChar(150)
+  detalle_ventas               detalle_ventas[]
+  colores                      colores?                       @relation(fields: [color_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  disenos                      disenos?                       @relation(fields: [diseno_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  inventario_color             inventario_color[]
+  movimientos_inventario_color movimientos_inventario_color[]
 
   @@unique([diseno_id, color_id])
   @@index([diseno_id], map: "idx_diseno_color")
@@ -94,17 +100,18 @@ model disenos {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model inventario {
-  id             Int         @id @default(autoincrement())
-  sucursal_id    Int?
-  cantidad       Int         @default(0)
-  stock_minimo   Int?        @default(0)
-  stock_maximo   Int?
-  actualizado_en DateTime?   @default(now()) @db.Timestamp(6)
-  diseno_id      Int?
-  nodo_id        Int?
-  disenos        disenos?    @relation(fields: [diseno_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  nodos          nodos?      @relation(fields: [nodo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  sucursales     sucursales? @relation(fields: [sucursal_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  id               Int                @id @default(autoincrement())
+  sucursal_id      Int?
+  cantidad         Int                @default(0)
+  stock_minimo     Int?               @default(0)
+  stock_maximo     Int?
+  actualizado_en   DateTime?          @default(now()) @db.Timestamp(6)
+  diseno_id        Int?
+  nodo_id          Int?
+  disenos          disenos?           @relation(fields: [diseno_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  nodos            nodos?             @relation(fields: [nodo_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  sucursales       sucursales?        @relation(fields: [sucursal_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  inventario_color inventario_color[]
 
   @@unique([diseno_id, nodo_id, sucursal_id], map: "uq_inventario_global")
   @@index([sucursal_id], map: "idx_inventario_sucursal")
@@ -114,27 +121,28 @@ model inventario {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model movimientos_inventario {
-  id                                                                Int                @id @default(autoincrement())
+  id                                                                Int                            @id @default(autoincrement())
   sucursal_origen_id                                                Int?
   sucursal_destino_id                                               Int?
-  tipo_movimiento                                                   String             @db.VarChar(50)
+  tipo_movimiento                                                   String                         @db.VarChar(50)
   cantidad                                                          Int
-  referencia                                                        String?            @db.VarChar(150)
+  referencia                                                        String?                        @db.VarChar(150)
   observacion                                                       String?
-  fecha                                                             DateTime?          @default(now()) @db.Timestamp(6)
+  fecha                                                             DateTime?                      @default(now()) @db.Timestamp(6)
   usuario_id                                                        Int?
   diseno_id                                                         Int?
   nodo_id                                                           Int?
-  estado                                                            estado_movimiento? @default(COMPLETADO)
+  estado                                                            estado_movimiento?             @default(COMPLETADO)
   cantidad_confirmada                                               Int?
-  fecha_confirmacion                                                DateTime?          @db.Timestamptz(6)
+  fecha_confirmacion                                                DateTime?                      @db.Timestamptz(6)
   usuario_confirmacion_id                                           Int?
-  usuarios_movimientos_inventario_usuario_confirmacion_idTousuarios usuarios?          @relation("movimientos_inventario_usuario_confirmacion_idTousuarios", fields: [usuario_confirmacion_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_movimientos_usuario_confirmacion")
-  disenos                                                           disenos?           @relation(fields: [diseno_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  nodos                                                             nodos?             @relation(fields: [nodo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  sucursales_movimientos_inventario_sucursal_destino_idTosucursales sucursales?        @relation("movimientos_inventario_sucursal_destino_idTosucursales", fields: [sucursal_destino_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  sucursales_movimientos_inventario_sucursal_origen_idTosucursales  sucursales?        @relation("movimientos_inventario_sucursal_origen_idTosucursales", fields: [sucursal_origen_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  usuarios                                                          usuarios?          @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuarios_movimientos_inventario_usuario_confirmacion_idTousuarios usuarios?                      @relation("movimientos_inventario_usuario_confirmacion_idTousuarios", fields: [usuario_confirmacion_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_movimientos_usuario_confirmacion")
+  disenos                                                           disenos?                       @relation(fields: [diseno_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  nodos                                                             nodos?                         @relation(fields: [nodo_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sucursales_movimientos_inventario_sucursal_destino_idTosucursales sucursales?                    @relation("movimientos_inventario_sucursal_destino_idTosucursales", fields: [sucursal_destino_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  sucursales_movimientos_inventario_sucursal_origen_idTosucursales  sucursales?                    @relation("movimientos_inventario_sucursal_origen_idTosucursales", fields: [sucursal_origen_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  usuarios                                                          usuarios?                      @relation(fields: [usuario_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  movimientos_inventario_color                                      movimientos_inventario_color[]
 
   @@index([fecha], map: "idx_movimientos_fecha")
   @@index([diseno_id], map: "idx_movimientos_diseno")
@@ -212,6 +220,34 @@ model nodos {
   other_nodos            nodos[]                  @relation("nodosTonodos")
 
   @@index([padre_id], map: "idx_nodos_padre_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model inventario_color {
+  id              Int          @id @default(autoincrement())
+  inventario_id   Int
+  diseno_color_id Int
+  cantidad        Int          @default(0)
+  diseno_color    diseno_color @relation(fields: [diseno_color_id], references: [id], onUpdate: NoAction, map: "fk_inventario_color_diseno_color")
+  inventario      inventario   @relation(fields: [inventario_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_inventario_color_inventario")
+
+  @@unique([inventario_id, diseno_color_id], map: "uq_inventario_color")
+  @@index([diseno_color_id], map: "idx_inventario_color_diseno_color")
+  @@index([inventario_id], map: "idx_inventario_color_inventario")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model movimientos_inventario_color {
+  id                     Int                    @id @default(autoincrement())
+  movimiento_id          Int
+  diseno_color_id        Int
+  cantidad               Int
+  cantidad_confirmada    Int?
+  diseno_color           diseno_color           @relation(fields: [diseno_color_id], references: [id], onUpdate: NoAction, map: "fk_movimiento_color_diseno_color")
+  movimientos_inventario movimientos_inventario @relation(fields: [movimiento_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_movimiento_color_movimiento")
+
+  @@unique([movimiento_id, diseno_color_id], map: "uq_movimiento_color")
+  @@index([movimiento_id], map: "idx_movimiento_color_movimiento")
 }
 
 enum estado_movimiento {

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsOptional, IsNumber, IsInt, IsBoolean } from 'class-validator';
+import { IsString, IsOptional, IsNumber, IsInt, IsBoolean, Min } from 'class-validator';
 
 export class CreateDisenoDto {
   @ApiProperty({ example: 'Goku Ultra Instinto' })
@@ -34,4 +34,12 @@ export class CreateDisenoDto {
   @IsOptional()
   @IsBoolean()
   activo?: boolean;
+
+  @ApiProperty({
+    example: 3,
+    description: 'ID del color original del diseño',
+  })
+  @IsInt()
+  @Min(1)
+  color_id!: number;
 }

@@ -3,14 +3,13 @@ import { IsInt, IsNumber, IsArray, ValidateNested, Min, IsPositive, IsOptional }
 import { Type } from "class-transformer";
 
 export class DetalleVentaDto {
-  @ApiProperty({ example: 5, description: 'ID de la categoría/nodo (obligatorio)' })
+  @ApiProperty({
+    example: 5,
+    description: 'ID de la variante del diseño que se venderá'
+  })
   @IsInt()
-  nodo_id!: number;
-
-  @ApiPropertyOptional({ example: 1, description: 'ID del diseño (opcional para ventas de local)' })
-  @IsOptional()
-  @IsInt()
-  diseno_id?: number;
+  @IsPositive()
+  diseno_color_id!: number;
 
   @ApiProperty({ example: 2, description: 'Cantidad vendida' })
   @IsInt()
@@ -39,6 +38,7 @@ export class CreateVentaDto {
   @IsPositive()
   sucursal_id!: number;
 }
+
 
 export class DevolucionItemDto {
   @IsInt() detalle_venta_id!: number;

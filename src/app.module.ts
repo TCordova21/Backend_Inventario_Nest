@@ -31,7 +31,7 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
     },
      {
     provide: APP_GUARD,
-    useClass: RolesGuard,   // 👈 DESPUÉS
+    useClass: RolesGuard, 
   },
   ],  
 })

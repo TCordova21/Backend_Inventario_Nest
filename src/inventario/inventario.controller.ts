@@ -26,7 +26,7 @@ export class InventarioController {
 
   @Get()
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN, Role.VENDEDOR)
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.PRODUCCION)
   @ApiOperation({ summary: 'Obtener todo el inventario' })
   findAll(@GetUser() user: any) {
     return this.service.findAll(user);
@@ -34,7 +34,7 @@ export class InventarioController {
 
   @Get('low-stock')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN, Role.VENDEDOR)
+  @Roles(Role.ADMIN, Role.VENDEDOR, Role.PRODUCCION)
   @ApiOperation({ summary: 'Listar productos con stock bajo el mínimo filtrado' })
   lowStock(@GetUser() user: any) {
     return this.service.lowStock(user);

@@ -69,26 +69,31 @@ export class InventarioService {
 async findAll(user: any) {
     const { sucursal_id, rol } = user;
 
-    // Construimos el filtro dinámico
     const where: any = {};
 
-    // Si es VENDEDOR, solo puede ver lo de sucursal_id.
-    // Si es ADMIN, sucursal_id será null o no entrará aquí, por lo que 'where' queda vacío {}
     if (rol === 'VENDEDOR') {
         where.sucursal_id = sucursal_id;
     }
 
     return this.prisma.inventario.findMany({
-        where, // <--- Aplicamos el filtro aquí
+        where,
         include: {
             disenos: true,
             nodos: true,
             sucursales: true,
+            inventario_color: {
+                include: {
+                    diseno_color: {
+                        include: {
+                            colores: true,
+                        },
+                    },
+                },
+            },
         },
-        // Opcional: ordenar por sucursal para que al Admin le salga agrupado
         orderBy: {
-            sucursal_id: 'asc'
-        }
+            sucursal_id: 'asc',
+        },
     });
 }
 

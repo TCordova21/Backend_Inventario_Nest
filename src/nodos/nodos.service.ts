@@ -102,25 +102,48 @@ export class NodosService {
     });
   }
 
-  // Ajustar el árbol para ignorar ramas inactivas
-  async getTree() {
-    return this.prisma.nodos.findMany({
-      where: { 
-        padre_id: null,
-        activo: true 
-      },
-      include: {
-        other_nodos: {
-          where: { activo: true },
-          include: {
-            other_nodos: { where: { activo: true } },
-            disenos: { where: { activo: true } },
-          }
+async getTree() {
+  // Obtener todos los nodos activos con sus diseños activos
+  const nodos = await this.prisma.nodos.findMany({
+    where: {
+      activo: true,
+    },
+    include: {
+      disenos: {
+        where: {
+          activo: true,
         },
-        disenos: { where: { activo: true } },
-      }
+      },
+    },
+  });
+
+  // Crear un mapa para localizar nodos por ID
+  const mapa = new Map<number, any>();
+
+  for (const nodo of nodos) {
+    mapa.set(nodo.id, {
+      ...nodo,
+      other_nodos: [],
     });
   }
+
+  // Construir la jerarquía
+  const raices: any[] = [];
+
+  for (const nodo of mapa.values()) {
+    if (nodo.padre_id === null) {
+      raices.push(nodo);
+    } else {
+      const padre = mapa.get(nodo.padre_id);
+
+      if (padre) {
+        padre.other_nodos.push(nodo);
+      }
+    }
+  }
+
+  return raices;
+}
 
  async findRaiz() {
   // 1. Obtenemos los nodos raíz primero (los productos base)

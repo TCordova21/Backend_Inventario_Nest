@@ -24,7 +24,7 @@ export class NodosController {
 
   @Post()
    @UseGuards(JwtAuthGuard, RolesGuard)
-    @Roles(Role.ADMIN)
+    @Roles(Role.ADMIN, Role.PRODUCCION)
   @ApiOperation({ summary: 'Crear un producto raíz o un contenedor' })
   @ApiBody({ type: CreateNodoDto })
   create(@Body() body: CreateNodoDto) {
@@ -33,7 +33,7 @@ export class NodosController {
 
   @Get()
     @UseGuards(JwtAuthGuard, RolesGuard)
-    @Roles(Role.ADMIN, Role.VENDEDOR)
+    @Roles(Role.ADMIN, Role.VENDEDOR, Role.PRODUCCION)
   @ApiOperation({ summary: 'Listar todos los nodos' })
   findAll() {
     return this.service.findRaiz();
