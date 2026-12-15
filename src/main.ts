@@ -15,8 +15,10 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
 
-  app.enableCors({
-    origin: 'https://inventario-eight.vercel.app',  // URL de tu frontend
+
+    app.enableCors({
+    origin: 'https://inventario-eight.vercel.app',  
+
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,
   })
