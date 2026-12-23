@@ -17,7 +17,9 @@ async function bootstrap() {
 
 
     app.enableCors({
-    origin: 'https://inventario-eight.vercel.app',  
+    origin: ['https://inventario-eight.vercel.app',  
+      'https://elitex-catalogo-digital.vercel.app'
+    ],
 
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     credentials: true,

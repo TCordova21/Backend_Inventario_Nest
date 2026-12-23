@@ -18,11 +18,12 @@ import { AuthModule } from './auth/auth.module';
 import { APP_GUARD } from '@nestjs/core';
 import { RolesGuard } from './auth/guards/roles.guard';
 import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
+import { CatalogoModule } from './catalogo/catalogo.module';
 
 
 
 @Module({
-  imports: [PrismaModule,  DisenosModule, ColoresModule, DisenoColorModule, InventarioModule, SucursalesModule, MovimientosModule, RolesModule, UsuariosModule, ClientesModule, VentasModule, AuditoriaModule, NodosModule, AuthModule],
+  imports: [PrismaModule,  DisenosModule, ColoresModule, DisenoColorModule, InventarioModule, SucursalesModule, MovimientosModule, RolesModule, UsuariosModule, ClientesModule, VentasModule, AuditoriaModule, NodosModule, AuthModule, CatalogoModule],
   providers: [
     {
       provide: APP_GUARD,
